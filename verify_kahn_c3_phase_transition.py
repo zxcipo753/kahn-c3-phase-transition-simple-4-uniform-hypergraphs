@@ -295,6 +295,23 @@ def boolean_tests():
             if 24*bad < n*n:
                 require(pc(s) <= 1 and sum(f[a & b] != g[a & b]
                         for a, b in product(range(n), repeat=2)) <= 3*bad, "coordinate")
+    # Positive-error regression at q = 7: flip first-coordinate parity only on the full set.
+    n7 = 1 << 7
+    full7 = n7 - 1
+    f7 = [(a & 1) ^ int(a == full7) for a in range(n7)]
+    xor7 = bad7 = 0
+    for a, b in product(range(n7), repeat=2):
+        wrong = f7[a ^ b] != (f7[a] ^ f7[b])
+        xor7 += wrong
+        bad7 += wrong or (f7[a & b] != f7[a]*f7[b])
+    require(xor7 == 378 and bad7 == 378 and 24*bad7 < n7*n7, "positive-error rate")
+    hats7 = [sum((1-2*f7[a])*(1-2*(pc(a & s) % 2)) for a in range(n7)) for s in range(n7)]
+    s7 = hats7.index(max(hats7))
+    require(s7 == 1 and pc(s7) == 1, "positive-error coordinate")
+    g7 = [a & 1 for a in range(n7)]
+    require(sum(f7[a] != g7[a] for a in range(n7)) == 1, "positive-error uniform")
+    inter7 = sum(f7[a & b] != g7[a & b] for a, b in product(range(n7), repeat=2))
+    require(inter7 == 1 and inter7 <= 3*bad7, "positive-error intersection")
     for name, y, bits in [
         ("zero cell row", (0, 0, 0, 0), (0, 0, 0, 0)),
         ("two selected cells", (1, 0, 1, 0), (1, 0, 1, 0)),
@@ -372,7 +389,8 @@ def port_certificates():
     lam = choose_lam()
     for q in range(1, 6):
         require(sum(1 for _ in geometry(q, lam)) == 15*q*4**(q-1), "light count")
-    require(expansion(20240, 17, range(16), 5) == (47, 58), "large escape witness")
+    walk_min, walk_max = expansion(20240, 17, range(16), 5)
+    require((walk_min, walk_max) == (47, 58), "large escape witness")
     for n in range(1, 9):
         for U in subsets(range(n)):
             if 0 < 2*len(U) <= n:
@@ -401,6 +419,7 @@ def port_certificates():
     reject("insufficient wiring count", "arc count", expansion, 2, 1, range(15), 1)
     reject("trapped minority set", "escape bound", expansion, 8, 1, [0]*16, 3)
     reject("too short a walk certificate", "escape bound", expansion, 20240, 17, range(16), 3)
+    return walk_min, walk_max
 
 
 def incidence_masks(m, f, o, d, k):
@@ -547,11 +566,14 @@ def base_instance():
         require(sum(modes.values())-modes[mode] <= 4080*h, "light leakage")
         return h
 
+    decodings = 0
     for j in range(12):
         chosen = {i for i, entry in enumerate(data) if (entry[2] >> j) & 1}
         require(decode(chosen) == 0, "exact decode")
+        decodings += 1
         for k in (min(chosen), max(chosen)):
             require(decode(chosen-{k}) > 0, "one removed")
+            decodings += 1
     for order in (range(len(data)), reversed(range(len(data)))):
         taken = set()
         chosen = set()
@@ -560,6 +582,8 @@ def base_instance():
                 chosen.add(k)
                 taken.update(data[k][0])
         decode(chosen)
+        decodings += 1
+    require(decodings == 38, "decoding count")
     reject("underweight half cover", "half mask", incidence_masks, 2, 7, 3, 6, 8)
     reject("missing ordinary copy", "integral mask", incidence_masks, 2, 15, 1, 6, 8)
     reject("collision among exact columns", "fractional overlap", validate_masks,
@@ -568,7 +592,7 @@ def base_instance():
            [((0, 1, 2), 1, 3, 1), ((2, 3, 4), 1, 12, 1)], 0, 2, 2)
     reject("non-tight designated site", "tight points", validate_masks,
            [((0, 1, 2), 1, 3, 1)], 1, 2, 2)
-    return n, cover, ordinary
+    return n, sum(e[1] for e in data), 12, decodings, cover, ordinary
 
 
 def link(seen, u, v):
@@ -588,7 +612,7 @@ def parameter_check(d, t, m):
 
 
 def controller():
-    n, cover, ordinary = base_instance()
+    n, base_jobs, base_cols, base_dec, cover, ordinary = base_instance()
     # New incidence points are indexed from zero in a separate namespace.
     seen = bytearray(99*n)
     counts = Counter()
@@ -642,7 +666,7 @@ def controller():
     reject("threshold larger than degree", "parameter range", parameter_check, 8, 9, 9)
     reject("rounding to next mode", "wrong truncation", parameter_check, 10, 8, 9)
     reject("drop a whole feasible mode", "wrong truncation", parameter_check, 10, 9, 6)
-    return jobs
+    return (n, base_jobs, base_cols, base_dec), (counts[3], counts[2], jobs)
 
 
 def partition_check(e, blocks):
@@ -756,9 +780,42 @@ def mix_checks():
                         groups[-1].append(j)
                     if cyclic and 0 not in cuts and n-1 not in cuts and len(groups) > 1:
                         groups[0].extend(groups.pop())
+                    cut_set = set(cuts)
+                    surviving = sorted(set(range(n)) - cut_set)
+                    adj = {j: [] for j in surviving}
+                    for j in surviving:
+                        if j + 1 < n and (j + 1) in adj:
+                            adj[j].append(j + 1)
+                            adj[j + 1].append(j)
+                    if cyclic and 0 in adj and (n - 1) in adj:
+                        adj[0].append(n - 1)
+                        adj[n - 1].append(0)
+                    comps = []
+                    seen_v = set()
+                    for start in surviving:
+                        if start in seen_v:
+                            continue
+                        stack = [start]
+                        comp = set()
+                        while stack:
+                            u = stack.pop()
+                            if u in seen_v:
+                                continue
+                            seen_v.add(u)
+                            comp.add(u)
+                            stack.extend(adj[u])
+                        comps.append(comp)
+                    require(len(comps) == len(groups) and
+                            {frozenset(c) for c in comps} == {frozenset(g) for g in groups},
+                            "segment components")
                     for bits in product(range(2), repeat=len(groups)):
-                        kept = [names[j] for bit, seg in zip(bits, groups) for j in seg if j % 2 == bit]
-                        require(all(k in names for k in kept), "new name")
+                        kept_idx = [j for bit, seg in zip(bits, groups) for j in seg if j % 2 == bit]
+                        kept_set = set(kept_idx)
+                        require(kept_set.isdisjoint(cut_set), "cut survived")
+                        for bit, seg in zip(bits, groups):
+                            require(all((j in kept_set) == (j % 2 == bit) for j in seg),
+                                    "segment shore")
+                        kept = [names[j] for j in kept_idx]
                         law.append((kept+[common], F(1, ways*(1 << len(groups)))))
                         outcomes += 1
                 state_law(law, {common: 1})
@@ -1043,9 +1100,6 @@ def upper_checks():
     require(1024 <= 2**32 and 32*2 <= 2**32, "log growth at endpoint")
     require(2**1026 >= 4*2**1024 and 4*512 == 2048, "small ratio")
     require((4//2+6)*(4*4+6*4+46) == 688, "prior fixed-rank exponent")
-    r = 4
-    U = r*r+6*r+36
-    require(2*100*(U+20*(4+1+r+2)+10)*100 == 6120000, "all-rank exponent")
     margin("coefficient", [(2**30, 0)], 1, l)
     margin("log local lemma", [(2, 0), (100, l)], 1, F(1, 4))
     margin("list ceiling", [(800, -1), (1, -512)], 1, 0)
@@ -1130,18 +1184,20 @@ def main():
     padding_checks()
     petersen_check()
     boolean_tests()
-    port_certificates()
-    jobs = controller()
+    walk_min, walk_max = port_certificates()
+    (n_tight, base_jobs, base_cols, base_dec), (ctrl_nodes, ctrl_blockers, jobs) = controller()
     projection_checks()
     profiles = stress_tests()
     mixed = mix_checks()
     prods = independent_products()
     marks, clips = mark_checks()
-    require(len(rejections) >= 40, "too few negative tests")
+    require(profiles == 286 and mixed == 1968 and prods == 1344, "rounding counts")
+    require(marks == 1280 and clips == 972, "mark counts")
+    require(len(margins) == 52 and len(rejections) == 70, "summary counts")
     print("Petersen perfect matchings", len(PM), "Boolean functions", sum(1 << (1 << q) for q in (1, 2, 3)))
-    print("Base q=2: 40920 jobs, 20240 tight points, 12 half-columns, 38 decodings")
-    print("Controller D=9 t=8: 667920 nodes, 1012000 blockers, labeled jobs", jobs)
-    print("Affine walk certificate n=20240 length=5 min=47 max=58")
+    print("Base q=2:", base_jobs, "jobs,", n_tight, "tight points,", base_cols, "half-columns,", base_dec, "decodings")
+    print("Controller D=9 t=8:", ctrl_nodes, "nodes,", ctrl_blockers, "blockers, labeled jobs", jobs)
+    print("Affine walk certificate n=" + str(n_tight) + " length=5 min=" + str(walk_min) + " max=" + str(walk_max))
     print("No-gap codegree profiles", profiles)
     print("Mix outcomes", mixed, "omission products", prods)
     print("Mark outcomes", marks, "with overloaded slots", clips)

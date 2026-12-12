@@ -114,7 +114,9 @@ codegree are specified.
 \subsection{The bounds}
 
 We use a multigraph \(J\) obtained from the given \(4\)-uniform
-hypergraph. Put
+hypergraph. Every nonempty \(4\)-uniform hypergraph has integers
+\(1\le C_3\le D\), because each edge contains four triples and every
+triple codegree is bounded by the degrees of its vertices. Put
 \[
  t=C_3,\qquad s=(D/t)^{1/512}
 \]
@@ -144,17 +146,18 @@ an error \(O(D^{1-\delta/512})\) above \(F\). The exponent at
 \(C_3=1\) is \(511/512\). The estimate also gives \(o(D)\) whenever
 \(C_3/D\to0\), however slowly.
 
+Set
+\[
+ G=278112297607,\qquad 4G=1112449190428 .
+\]
+
 \begin{theorem}[Prescribed triple codegree]\label{thm:lower}
 For every pair of integers \(D\ge3\) and \(1\le t\le D\) there is
 an explicitly specified simple \(4\)-uniform hypergraph with
 \[
  C_1=F=D,\qquad C_3=t,\qquad C_4=1.
 \]
-For \(t\ge6\) put
-\[
- q=\lfloor t/3\rfloor,\qquad m=3q,\qquad
- G=278112297607,\qquad 4G=1112449190428.
-\]
+For \(t\ge6\) put \(q=\lfloor t/3\rfloor\) and \(m=3q\).
 The example satisfies
 \begin{equation}\label{eq:lower}
  C_2=\max\{t,D-m\},\qquad
@@ -164,27 +167,28 @@ For \(1\le t\le\min\{5,D\}\) the example satisfies
 \[
  C_2=\max\{t,D-2\},\qquad \chi'=D+1 .
 \]
-Separately, for \(D=t=3q\) with \(q\ge2\), a direct private extension
-gives \(C_1=C_2=C_3=F=D\), \(C_4=1\), and
+Separately, for integers \(D=t=3q\) with \(q\ge2\), a direct private
+extension gives \(C_1=C_2=C_3=F=D\), \(C_4=1\), and
 \begin{equation}\label{eq:direct}
  D+\frac{D}{247737603}\le\chi'\le D+q .
 \end{equation}
 Every lower bound on \(\chi'\) also holds for \(\chi'_\ell\).
 \end{theorem}
 
-For \(I\in\{\chi',\chi'_\ell\}\) fix either of the constraints
-\(C_3=t\) and \(C_3\le t\). Write \(E_I(D,t)\) for the supremum of
+For \(I\in\{\chi',\chi'_\ell\}\) and integers \(D\ge3\) and
+\(1\le t\le D\), fix either of the constraints \(C_3=t\) and
+\(C_3\le t\). Write \(E_I(D,t)\) for the supremum of
 \(I(H)-\chi'_f(H)\) over simple \(4\)-uniform hypergraphs \(H\)
 of maximum degree exactly \(D\) satisfying the chosen constraint.
 
 \begin{corollary}[Phase transition]\label{cor:threshold}
-For either index and either constraint, if \(D\ge3\) and
-\(1\le t\le D\), then
+For either index and either constraint, and for all integers \(D\ge3\)
+and \(1\le t\le D\),
 \begin{equation}\label{eq:threshold}
  \frac{t}{4G}\le E_I(D,t)\le 2^{1026}D(t/D)^{1/512}+1 .
 \end{equation}
-For any integer threshold function \(t=t(D)\) in this range the
-following equivalences hold.
+For any integer-valued threshold function \(t=t(D)\) with
+\(1\le t(D)\le D\), the following equivalences hold.
 \begin{enumerate}
 \item[\textup{(i)}] \(E_I(D,t)=o(D)\) if and only if \(t=o(D)\).
 \item[\textup{(ii)}] \(E_I(D,t)=O(D^{1-\varepsilon})\) for some fixed
@@ -272,7 +276,9 @@ Under any palette partition the smaller part has size at most
 
 Sections~\ref{sec:triples} and~\ref{sec:matching} give the triple
 construction and matching estimate of~\cite{gap} in full. Its
-linearity test follows Blum, Luby and Rubinfeld~\cite{blr}.
+linearity test follows Blum, Luby and Rubinfeld~\cite{blr}, analyzed
+via the Fourier argument of Bellare, Coppersmith, H\aa stad, Kiwi
+and Sudan~\cite{bchks}.
 Giving each labeled copy its own fourth vertex immediately yields
 the simple endpoint~\eqref{eq:direct}. To prescribe \(t\) well below
 \(D\) we must preserve the obstruction while increasing the degree.
@@ -464,8 +470,10 @@ for independent uniform subsets \(A,B\) of \([q]\),
 \end{lemma}
 
 \begin{proof}
-We give the linearity argument of~\cite{blr} and then use the
-intersection row to restrict the possible linear functions. Put
+We apply the Fourier analysis of Bellare, Coppersmith, H\aa stad,
+Kiwi and Sudan~\cite[Section~2]{bchks} to the Blum--Luby--Rubinfeld
+test~\cite{blr}, and then use the intersection row to restrict the
+possible linear functions. Put
 \[
  u(A)=(-1)^{f(A)},\qquad \psi_S(A)=(-1)^{|A\cap S|},\qquad
  \widehat u(S)=\E_A u(A)\psi_S(A).
@@ -805,7 +813,13 @@ same omission count and hole estimates apply.
 
 For \(1\le t\le\min\{5,D\}\), take the Petersen graph with \(D-2\)
 copies of each spoke and just one copy of every cycle edge. This
-multigraph is \(D\)-regular. Give each of the five one-spoke perfect
+multigraph is \(D\)-regular. Adding any multiset of perfect matchings
+to the Petersen graph yields a class-two regular multigraph, a result
+of Gr\"unewald and Steffen~\cite{gs} (see also Ma, Mattiolo, Steffen
+and Wolf~\cite[Lemma~3.1]{mmsw}); here we retain the short parity
+argument and combine this augmentation with a disjoint \(t\)-fold
+triple and job-private padding to realize the prescribed codegree
+profile. Give each of the five one-spoke perfect
 matchings weight \(1/2\), and the all-spoke matching weight
 \(D-5/2\). Distribute each weight uniformly over the choices of
 labels of its spokes. Every cycle edge receives two half units,
@@ -827,9 +841,9 @@ Theorem~\ref{thm:lower}.
 \begin{proposition}\label{prop:profiles}
 In each family of Theorem~\ref{thm:lower} one can raise \(C_2\) to
 any integer between its stated value and \(D\), preserving \(C_1\),
-\(C_3\), \(C_4\) and all three indices. For every \(1\le t\le r\le D\)
-there is also a simple system of profile \((D,r,t,1)\) with
-\(F=\chi'=\chi'_\ell=D\).
+\(C_3\), \(C_4\) and all three indices. For all integers
+\(1\le t\le r\le D\) there is also a simple system of profile
+\((D,r,t,1)\) with \(F=\chi'=\chi'_\ell=D\).
 \end{proposition}
 
 \begin{proof}
@@ -849,11 +863,11 @@ of size at most \(D\) and admits greedy list coloring from lists of
 size \(D\). The star forces the fractional lower bound.
 \end{proof}
 
-There is also a regular example without private vertices. For
-\(D\ge2\), take \(2D\) mutually disjoint pairs \(A_i,B_j\), indexed
-in each family by \(\mathbb Z/D\mathbb Z\). Use the \(D^2\) edges
-\(A_i\cup B_j\). Every point has degree \(D\), and \(C_2=D\) on
-the displayed pairs. Distinct edges meet in at most two points,
+There is also a regular example without private vertices. For every
+integer \(D\ge2\), take \(2D\) mutually disjoint pairs \(A_i,B_j\),
+indexed in each family by \(\mathbb Z/D\mathbb Z\). Use the \(D^2\)
+edges \(A_i\cup B_j\). Every point has degree \(D\), and \(C_2=D\)
+on the displayed pairs. Distinct edges meet in at most two points,
 so \(C_3=C_4=1\). The color \(i+j\) modulo \(D\) gives matchings,
 proving \(F=\chi'=D\).
 
@@ -1746,12 +1760,14 @@ therefore give
 \end{equation}
 
 At a live job \(e\) define the provisional load after division,
-again omitting its own survival, by
+again omitting its own outer survival indicator, by
 \begin{equation}\label{eq:Le}
  L_e=\sum_{\substack{g\ni e\\g\ \mathrm{real}}}u^{1-|g|}w_g
             \prod_{x\in g\setminus\{e\}}\frac{I_x}{\max\{1,Y_x\}} .
 \end{equation}
-For a surviving job this is its load before the job cap. With
+For a surviving job this is its load before the job cap; note that
+\(I_e\) can still enter~\eqref{eq:Le} through a divisor \(Y_x\) at a
+slot \(x\) belonging to an option through \(e\). With
 divisors suppressed the expression is \(Y_e\). Each reciprocal
 loses at most \((Y_x-1)_+\) from one. Bounding the loss of the
 product by the sum of losses, and each survival indicator by one,
@@ -1887,7 +1903,12 @@ the truth table of~\eqref{eq:rows} and all \(4+16+256=276\)
 maps from the subsets of \([q]\) to \(\{0,1\}\) for \(q=1,2,3\).
 These tests include the Fourier identities, distance to a parity,
 the intersection estimate and extraction of a coordinate or zero
-under the error hypothesis. It enumerates the six Petersen perfect
+under the error hypothesis; for \(q=1,2,3\) only the \(2+3+4=9\)
+exact maps satisfy \(24\alpha<1\), so the program additionally
+verifies a positive-error test at \(q=7\) obtained by flipping the
+first-coordinate function on the full set (\(\alpha=378/16384<1/24\),
+uniform error \(1/128\) and intersection error \(1/16384\)).
+It enumerates the six Petersen perfect
 matchings and all \(6^3=216\) ordered triples of them, checks
 complementary cycles and the four-coloring, and checks the shifted
 placements through \(q=5\). A recurrence over starting bit, last
@@ -1968,9 +1989,10 @@ Distinct named semantic negative controls & \(70\)\\
 \end{center}
 The profile checks construct schedules and fractional covers.
 Further tests check pair extraction in all three block shapes,
-competing pair orders, designation probabilities, and the change
-in corrected weights under resampling a single mark in two small
-option families. The negative controls require a specified failure
+competing pair orders, designation probabilities, the change in the
+provisional job load~\eqref{eq:Le} under resampling a single mark in
+two small option families, and the load caps after each outcome.
+The negative controls require a specified failure
 reason for each altered input or bound.
 
 For the power comparisons the program bounds sums of nonnegative
@@ -1988,6 +2010,12 @@ systems nor establish the general theorems by computation.
 Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{99}
+
+\bibitem{bchks}
+M.~Bellare, D.~Coppersmith, J.~H\aa stad, M.~Kiwi and M.~Sudan,
+\href{https://doi.org/10.1109/18.556674}{\emph{Linearity testing in
+characteristic two}},
+IEEE Trans. Inform. Theory \textbf{42} (1996), no.~6, 1781--1795.
 
 \bibitem{blr}
 M.~Blum, M.~Luby and R.~Rubinfeld,
@@ -2013,6 +2041,11 @@ S.~Gould and T.~Kelly,
 list chromatic index of hypergraphs}, preprint, 2025,
 \href{https://arxiv.org/abs/2511.11375}{arXiv:2511.11375}.
 
+\bibitem{gs}
+S.~Gr\"unewald and E.~Steffen,
+\emph{Chromatic-index-critical graphs of even order},
+J. Graph Theory \textbf{30} (1999), no.~1, 27--36.
+
 \bibitem{k96a}
 J.~Kahn,
 \href{https://doi.org/10.1006/jcta.1996.0001}{\emph{Asymptotically
@@ -2037,6 +2070,12 @@ D.~Y. Kang, T.~Kelly, D.~K\"uhn, A.~Methuku and D.~Osthus,
 colouring via nibble methods: a survey}},
 in \emph{European Congress of Mathematics}, EMS Press, Berlin, 2023,
 pp.~771--823. \href{https://arxiv.org/abs/2106.13733}{arXiv:2106.13733}.
+
+\bibitem{mmsw}
+Y.~Ma, D.~Mattiolo, E.~Steffen and I.~H. Wolf,
+\emph{Sets of \(r\)-graphs that color all \(r\)-graphs},
+preprint, 2023,
+\href{https://arxiv.org/abs/2305.08619}{arXiv:2305.08619}.
 
 \bibitem{power}
 Q.~Peng and P.~Wu,
