@@ -1,0 +1,15 @@
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+__pycache__/
+*.pyc
+.DS_Store
+*_LOCAL_ONLY*
+_tmp_*
+release/

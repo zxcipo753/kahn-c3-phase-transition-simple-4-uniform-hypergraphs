@@ -1,0 +1,46 @@
+{
+  "title": "Exact triple-codegree phase transition for list and ordinary edge coloring of simple 4-uniform hypergraphs",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": [],
+      "type": "ContactPerson"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-13",
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "description": "<p>Let D be the maximum degree of a nonempty 4-uniform hypergraph, t its maximum triple codegree and F its fractional chromatic index. Theorem 1 extracts a multigraph J of disjoint pairs within each edge. If T is the larger of D and the fractional chromatic index of J, then T ≤ F and the list chromatic index is at most ⌈T + 2<sup>1026</sup>D(t/D)<sup>1/512</sup>⌉. The coefficient can be reduced to 800 when (D/t)<sup>1/512</sup> ≥ 2<sup>1024</sup>. The bound allows repeated edges and is independent of pair codegrees and the number of vertices.</p>\n<p>Theorem 2 constructs simple 4-uniform hypergraphs with F = D and maximum triple codegree exactly t for all integers D ≥ 3 and 1 ≤ t ≤ D. For t ≥ 6, put q = ⌊t/3⌋ and G = 278112297607. The ordinary chromatic index lies between D + q/G and D + q, and the maximum pair codegree is max{t, D − 3q}. For t ≤ 5 the ordinary index is D + 1 and the maximum pair codegree is max{t, D − 2}. At D = t = 3q with q ≥ 2 a direct private extension gives ordinary excess at least D/247737603.</p>\n<p>Corollary 3 bounds the worst excess of either integral index over F between t/1112449190428 and 2<sup>1026</sup>D(t/D)<sup>1/512</sup> + 1, whether the maximum triple codegree equals t or is at most t. The excess is uniformly sublinear exactly when t = o(D). A fixed power saving is possible exactly when t = O(D<sup>1−δ</sup>) for some δ &gt; 0. A gap of at least a fixed positive fraction of D is attainable along a subsequence exactly when lim sup t/D &gt; 0, and at every sufficiently large degree exactly when lim inf t/D &gt; 0.</p>\n<p>The upper bound mixes matchings of pairs separately at each color and tracks products with two singleton factors omitted. Independent marks and rescaling by the reciprocal load at overloaded slots control the remaining loss over each list. For the lower bound, linearity and intersection tests associate each matching with a coordinate of a family of Petersen graphs. Triples transmit the choices at branching points and pairs carry the complementary multiplicity. This synchronizes the available colors as the degree increases while keeping every triple codegree at most t.</p>",
+  "keywords": [
+    "list edge coloring",
+    "fractional chromatic index",
+    "simple 4-uniform hypergraphs",
+    "triple codegree",
+    "Petersen graph",
+    "nibble method"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/zxcipo753/kahn-c3-phase-transition-simple-4-uniform-hypergraphs",
+      "relation": "isSupplementedBy"
+    }
+  ]
+}
